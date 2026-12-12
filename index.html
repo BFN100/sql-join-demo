@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore SQL JOINs with a fictional customer and order dataset, and see how the choice of JOIN can influence a business metric.">
+<title>How a SQL JOIN Can Change Your Analysis</title>
+<style>
+:root{color-scheme:light;--ink:#203646;--muted:#536879;--line:#dce5e9;--blue:#146b79;--paper:#fff;--bg:#f5f8fa;--lav:#ede8f7;--green:#e6f4ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}main{max-width:1040px;margin:0 auto;padding:40px 20px 48px}header{margin-bottom:24px}.eyebrow{font-size:.76rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:var(--blue)}h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.15;max-width:760px;margin:.6rem 0}h2{font-size:1.25rem;margin:0 0 .65rem}p{margin:.4rem 0 .9rem}.muted{color:var(--muted)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 2px 10px #20364607}.pair,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair .panel{min-width:0}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:.91rem}th{font-size:.77rem;color:var(--muted);background:#f5f8fa}td.null{color:#687687;font-style:italic}tr:last-child td{border-bottom:0}.key{display:inline-block;background:var(--lav);padding:1px 5px;border-radius:5px;font-size:.7rem}.key.fk{background:var(--green)}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{font:inherit;font-weight:650;border:1px solid #abc4ca;color:#174955;border-radius:8px;background:#fff;padding:10px 15px;cursor:pointer}button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}button:focus-visible,input:focus-visible{outline:3px solid #b4a5d6;outline-offset:3px}.detail{padding:13px 14px;background:#edf5f6;border-radius:9px;margin:12px 0}.metric{background:#f5f8fa;border:1px solid var(--line);padding:14px;border-radius:11px}.metric strong{font-size:1.8rem;display:block;line-height:1.25;color:var(--blue)}.metric.bad strong{color:#a34c26}.metric.good strong{color:#1b725a}.metric p{font-size:.88rem;margin:.4rem 0 0}.metric small{color:var(--muted)}pre{overflow:auto;background:#203646;color:#f1f7f8;border-radius:9px;padding:14px;font-size:.82rem;line-height:1.6}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}.check input{margin-top:5px;accent-color:var(--blue)}.note{font-size:.89rem;color:var(--muted)}.scroll{overflow-x:auto}footer{color:var(--muted);font-size:.82rem}a{color:var(--blue)}@media(max-width:660px){maiSn{padding:24px 13px}.pair,.metrics{grid-template-columns:1fr;gap:10px}.panel{padding:15px}th,td{padding:8px 5px}button{font-size:.82rem;padding:9px 11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">SQL · Interactive learning project</div><h1>How a SQL JOIN Can Change Your Analysis</h1><p class="muted">Explore four joins using fictional customer and order data. See how the same source tables can lead to different conclusions when we overlook the business question.</p></header>
+<section class="panel"><h2>The business question</h2><p>What percentage of our customers have placed at least one order?</p><p class="note">Look for customers without orders. Try the optional order to see what happens when an order has no customer ID.</p></section>
+<div class="pair">
+<section class="panel"><h2>Customers</h2><div class="scroll"><table><thead><tr><th scope="col">Customer_ID <span class="key">PK</span></th><th scope="col">Name</th></tr></thead><tbody id="customers"></tbody></table></div></section>
+<section class="panel"><h2>Orders</h2><div class="scroll"><table><thead><tr><th scope="col">Order_ID <span class="key">PK</span></th><th scope="col">Customer_ID <span class="key fk">FK</span></th><th scope="col">Amount</th></tr></thead><tbody id="orders"></tbody></table></div><label class="check"><input type="checkbox" id="extra">Include an optional unassigned order (NULL Customer_ID) to explore all four join types.</label></section>
+</div>
+<section class="panel"><h2>Choose a JOIN</h2><div class="buttons" id="buttons" role="group" aria-label="SQL join type"><button type="button" data-join="INNER" aria-pressed="true">INNER JOIN</button><button type="button" data-join="LEFT" aria-pressed="false">LEFT JOIN</button><button type="button" data-join="RIGHT" aria-pressed="false">RIGHT JOIN</button><button type="button" data-join="FULL OUTER" aria-pressed="false">FULL OUTER JOIN</button></div><div class="detail" id="description" aria-live="polite"></div>
+<div class="scroll"><table><thead><tr><th scope="col">Customer_ID</th><th scope="col">Name</th><th scope="col">Order_ID</th><th scope="col">Amount</th></tr></thead><tbody id="result"></tbody></table></div>
+<div class="metrics" style="margin-top:15px"><div class="metric"><small>Rows returned</small><strong id="rows"></strong></div><div class="metric"><small>Distinct known customers returned</small><strong id="distinct"></strong></div></div>
+<details style="margin-top:15px" open><summary><strong>Example SQL query</strong></summary><pre><code id="query"></code></pre></details>
+<p class="note">Ana appears twice because she has two different orders. NULL indicates an absent or unknown value. A JOIN does not automatically remove duplicate rows.</p></section>
+<section class="panel"><div class="eyebrow">Interpret the result</div><h2>The denominator matters</h2><div class="metrics"><div class="metric" id="selected-metric"><small>Using the selected JOIN's known customers as denominator</small><strong id="selected-percent"></strong><p id="selected-calc"></p></div><div class="metric good"><small>Using all customers as denominator</small><strong id="correct-percent"></strong><p id="correct-calc"></p></div></div><p id="interpretation" style="margin-top:14px" aria-live="polite"></p><details><summary><strong>One way to calculate the correct metric with SQL</strong></summary><pre><code>SELECT
+  100.0 * COUNT(DISTINCT CASE
+    WHEN o.order_id IS NOT NULL THEN c.customer_id
+  END)
+  / NULLIF(COUNT(DISTINCT c.customer_id), 0)
+    AS purchase_rate
+FROM customers AS c
+LEFT JOIN orders AS o
+  ON c.customer_id = o.customer_id;</code></pre></details><p class="note">Selecting the right JOIN is part of the analysis. The metric must also use the correct population and count distinct customers rather than counting orders.</p></section>
+<footer>This learning project grew out of a conversation with ChatGPT, which generated the page code. I modified the sample data and explored the results. Fictional data for educational purposes. This demonstration simulates SQL join behavior in JavaScript. No database, external services, or personal information are used. SQL examples use syntax supported by PostgreSQL. <a href="https://www.postgresql.org/docs/current/queries-table-expressions.html">SQL JOIN reference</a>.</footer>
+</main>
+<script>
+"use strict";
+const customers=[{id:1,name:"Ana"},{id:2,name:"Bruno"},{id:3,name:"Carla"},{id:4,name:"Louis"},{id:5,name:"Alex"},{id:6,name:"Janice"},{id:7,name:"Lyan"},{id:8,name:"Danielle"}];
+const baseOrders=[{id:101,customerId:1,amount:100},{id:102,customerId:1,amount:150},{id:103,customerId:2,amount:80},{id:105,customerId:4,amount:25},{id:107,customerId:6,amount:40},{id:106,customerId:7,amount:77}];
+const descriptions={
+ INNER:"Keeps only matching customers and orders. Customers without orders are excluded.",
+ LEFT:"Keeps every customer and their matching orders. A customer with no order produces NULL in the order columns.",
+ RIGHT:"Keeps every order and its matching customer. An order without a matching customer produces NULL in the customer columns.",
+ "FULL OUTER":"Keeps matching records and unmatched records from both tables. Missing values on either side appear as NULL."
+};
+function joinRows(type,cs,os){
+ const rows=[];
+ for(const c of cs){
+   const matches=os.filter(o=>o.customerId!==null&&o.customerId===c.id);
+   for(const o of matches)rows.push({c,o});
+   if(!matches.length&&(type==="LEFT"||type==="FULL OUTER"))rows.push({c,o:null});
+ }
+ if(type==="RIGHT"||type==="FULL OUTER")for(const o of os){
+   if(o.customerId===null||!cs.some(c=>c.id===o.customerId))rows.push({c:null,o});
+ }
+ return rows;
+}
+function summarize(rows,cs,os){
+ const selected=new Set(rows.filter(r=>r.c).map(r=>r.c.id));
+ const matched=new Set(rows.filter(r=>r.c&&r.o).map(r=>r.c.id));
+ const actual=new Set(os.filter(o=>cs.some(c=>c.id===o.customerId)).map(o=>o.customerId));
+ return {distinct:selected.size,matched:matched.size,actual:actual.size,total:cs.length,
+ selectedRate:selected.size?100*matched.size/selected.size:null,actualRate:cs.length?100*actual.size/cs.length:null};
+}
+const money=v=>v===null?"NULL":new Intl.NumberFormat("en-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0}).format(v);
+const percent=v=>v===null?"N/A":new Intl.NumberFormat("en-CA",{maximumFractionDigits:1}).format(v)+"%";
+function drawTable(id,rows){
+ const body=document.getElementById(id);body.replaceChildren();
+ for(const row of rows){const tr=document.createElement("tr");for(const value of row){const td=document.createElement("td");td.textContent=value===null?"NULL":String(value);if(value===null||value==="NULL")td.className="null";tr.append(td);}body.append(tr);}
+}
+function render(type,extra){
+ const os=extra?baseOrders.concat({id:104,customerId:null,amount:45}):baseOrders;
+ const rows=joinRows(type,customers,os),s=summarize(rows,customers,os);
+ drawTable("customers",customers.map(c=>[c.id,c.name]));drawTable("orders",os.map(o=>[o.id,o.customerId,money(o.amount)]));
+ drawTable("result",rows.map(r=>[r.c?.id??null,r.c?.name??null,r.o?.id??null,r.o?money(r.o.amount):null]));
+ document.querySelectorAll("[data-join]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.join===type)));
+ document.getElementById("description").textContent=descriptions[type];
+ document.getElementById("rows").textContent=rows.length;document.getElementById("distinct").textContent=s.distinct;
+ document.getElementById("query").textContent="SELECT c.customer_id, c.name, o.order_id, o.amount\nFROM customers AS c\n"+type+" JOIN orders AS o\n  ON c.customer_id = o.customer_id\nORDER BY c.customer_id, o.order_id;";
+ document.getElementById("selected-percent").textContent=percent(s.selectedRate);document.getElementById("selected-calc").textContent=s.matched+" purchasing customers / "+s.distinct+" distinct known customers returned";
+ document.getElementById("correct-percent").textContent=percent(s.actualRate);document.getElementById("correct-calc").textContent=s.actual+" purchasing customers / "+s.total+" total customers";
+ const returned=new Set(rows.filter(r=>r.c).map(r=>r.c.id));
+ const missing=customers.filter(c=>!returned.has(c.id)).map(c=>c.name);
+ const names=new Intl.ListFormat("en").format(missing);
+ document.getElementById("selected-metric").className="metric "+(missing.length?"bad":"good");
+ document.getElementById("interpretation").textContent=(missing.length
+   ? "This JOIN excludes "+names+". Counting only the customers who appear in the result leaves out those who never ordered. Use all registered customers as the denominator."
+   : "This JOIN includes all registered customers. Count each customer once, even when they placed several orders.")+
+   (extra?" Order 104 has no customer ID, so it adds no known buyer to the calculation.":"");
+}
+function start(){
+ let active="INNER";const extra=document.getElementById("extra");
+ document.querySelectorAll("[data-join]").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.join;render(active,extra.checked);}));
+ extra.addEventListener("change",()=>render(active,extra.checked));render(active,false);
+}
+if(typeof document!=="undefined")start();
+</script>
+</body>
+</html>
