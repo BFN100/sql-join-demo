@@ -2,6 +2,10 @@
 
 An interactive, AI-assisted learning project exploring how SQL JOINs can influence data analysis and business decisions.
 
+## 🚀 Live Demo
+
+[Explore the Interactive SQL JOIN Demo](https://bfn100.github.io/sql-join-demo/)
+
 ## Project Overview
 
 While revisiting SQL fundamentals, I became particularly interested in understanding how the choice of a JOIN could influence the results of a data analysis.
@@ -57,6 +61,8 @@ The current dataset contains eight customers, five of whom have placed at least 
 
 This example illustrates how excluding relevant records from the denominator can lead to misleading conclusions, even when the SQL query executes successfully.
 
+Understanding the business question, the structure of the data, and the relationships between tables is essential for obtaining meaningful analytical results.
+
 ## Learning Through Experimentation
 
 During this project, I modified the sample dataset, added customers and orders, and tested different scenarios.
@@ -64,7 +70,7 @@ During this project, I modified the sample dataset, added customers and orders, 
 Along the way, I encountered and investigated:
 
 - A JavaScript syntax error caused by a missing comma.
-- A duplicated primary key.
+- A duplicated primary key value in the sample dataset.
 - Differences between customers without orders and orders without assigned customers.
 - Changes in analytical results after modifying the dataset.
 
@@ -81,7 +87,7 @@ The interactive demonstration simulates SQL JOIN behavior using JavaScript. It d
 
 ## How to Use
 
-1. Open the interactive demonstration.
+1. Open the [interactive demonstration](https://bfn100.github.io/sql-join-demo/).
 2. Select a JOIN type.
 3. Observe the resulting records.
 4. Enable or disable the optional unassigned order.
@@ -102,7 +108,7 @@ The purpose of this project is to document my learning process and demonstrate h
 
 - Explore additional SQL scenarios.
 - Implement data integrity validation.
-- Execute queries against a relational database.
+- Integrate the demonstration with a relational database.
 - Expand the interactive learning experience.
 
 ## References
@@ -112,8 +118,10 @@ The purpose of this project is to document my learning process and demonstrate h
 
 ## Author
 
-Bianca Fernandes Nascimento
+**Bianca Fernandes Nascimento**
 
-[LinkedIn](https://www.linkedin.com/in/bianca-fernandes-nascimento/)
+[LinkedIn](https://www.linkedin.com/in/bianca-fernandes-nascimento/) | [GitHub](https://github.com/BFN100)
+
+---
 
 All data used in this project is fictional and intended for educational purposes.
